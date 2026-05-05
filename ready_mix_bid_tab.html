@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ready Mix Concrete — Bid Leveling Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #1a1a18;
+  --ink-2: #3d3d38;
+  --ink-3: #6b6b63;
+  --ink-4: #a0a098;
+  --rule: #d4d4cc;
+  --rule-2: #e8e8e2;
+  --bg: #f5f5f0;
+  --bg-2: #ededea;
+  --bg-3: #ffffff;
+  --accent: #c8411a;
+  --accent-2: #e85c2f;
+  --win: #1a6640;
+  --win-bg: #eaf4ee;
+  --win-rule: #8ec9a2;
+  --warn: #8a4f00;
+  --warn-bg: #fef3e2;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.site-header {
+  background: var(--ink);
+  color: #fff;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  border-bottom: 3px solid var(--accent);
+}
+.site-header .logo {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.site-header .logo span { color: var(--accent-2); }
+.header-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #888;
+  letter-spacing: .04em;
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 1400px; margin: 0 auto; padding: 28px 28px 60px; }
+
+/* ── STEP NAV ── */
+.step-nav {
+  display: flex;
+  gap: 0;
+  margin-bottom: 28px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-3);
+}
+.step-btn {
+  flex: 1;
+  padding: 11px 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule);
+  cursor: pointer;
+  color: var(--ink-3);
+  transition: background .15s, color .15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.step-btn:last-child { border-right: none; }
+.step-btn:hover:not(.active) { background: var(--bg-2); color: var(--ink-2); }
+.step-btn.active {
+  background: var(--ink);
+  color: #fff;
+}
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+.step-btn.active .step-num { border-color: var(--accent-2); color: var(--accent-2); }
+.step-btn.done { color: var(--ink-2); }
+.step-btn.done .step-num { border-color: var(--win); color: var(--win); }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* ── FORM GRID ── */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.field input, .field select {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 7px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--bg-3);
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s;
+}
+.field input:focus, .field select:focus { border-color: var(--ink-2); }
+.field input::placeholder { color: var(--ink-4); }
+
+.bidder-names-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 10px 24px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: none;
+  transition: background .15s, transform .1s;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--ink-2); }
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover { background: var(--accent-2); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ── TABLES (general) ── */
+.tbl-scroll { overflow-x: auto; margin-bottom: 20px; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--bg-3);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+thead th {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--bg-2);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+  border-right: 1px solid var(--rule-2);
+  white-space: nowrap;
+  text-align: right;
+}
+thead th:first-child, thead th.left { text-align: left; }
+thead th.div-col { width: 6px; padding: 0; background: var(--bg); border-right: 1px solid var(--rule); }
+
+tbody td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--rule-2);
+  border-right: 1px solid var(--rule-2);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody td:last-child { border-right: none; }
+
+td.cat-row {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: #faf0ed;
+  padding: 6px 10px;
+  border-bottom: 1px solid #e8c8be;
+}
+td.item-cell {
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ink-2);
+  padding-left: 16px;
+}
+td.r { text-align: right; }
+td.div-col { width: 6px; padding: 0; background: var(--rule); border: none; }
+
+/* Quantity table inputs */
+td input[type="number"], td input[type="text"] {
+  font-family: var(--mono);
+  font-size: 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  text-align: right;
+  color: var(--ink);
+  padding: 1px 2px;
+}
+td input[type="text"].note-inp {
+  text-align: left;
+  color: var(--ink-3);
+  font-size: 11px;
+}
+td input::placeholder { color: var(--ink-4); }
+td input:focus { background: #fffdf0; border-radius: 2px; }
+
+/* Calculated / readonly cells */
+td.calc-cell {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: right;
+}
+td.ext-cell {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  color: var(--ink);
+}
+td.ref-cell {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-4);
+  text-align: right;
+}
+
+/* Total / footer rows */
+tr.total-row td {
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 10px;
+  border-color: #333;
+}
+tr.total-row td.div-col { background: var(--rule); }
+
+tr.esc-row td {
+  background: var(--bg-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  border-color: var(--rule);
+}
+tr.esc-row td input { color: var(--ink-3); font-size: 11px; }
+
+/* Bidder header rows */
+tr.bidder-hdr-row th {
+  background: var(--ink-2);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  text-align: center;
+  border-color: #444;
+}
+tr.bidder-hdr-row th.div-col { background: var(--bg); }
+
+.bidder-name-inp {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  border: none;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  width: 100%;
+  outline: none;
+  text-transform: uppercase;
+}
+
+/* Winner highlight */
+.win-cell { background: var(--win-bg) !important; color: var(--win) !important; }
+tr.total-row .win-cell { background: var(--win) !important; color: #fff !important; }
+
+.low-badge {
+  display: none;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 2px;
+  margin-left: 6px;
+}
+.low-badge.show { display: inline; }
+
+/* ── STEP 4 SUMMARY ── */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.summary-card {
+  background: var(--bg-3);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 14px 16px;
+}
+.summary-card.winner {
+  border-color: var(--win-rule);
+  background: var(--win-bg);
+}
+.summary-card .card-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.summary-card.winner .card-label { color: var(--win); }
+.summary-card .card-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.summary-card .card-total {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+.summary-card.winner .card-total { color: var(--win); }
+.summary-card .card-note {
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+
+/* ── AI RESULT ── */
+.result-wrap {
+  margin-top: 20px;
+  background: var(--ink);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.result-bar {
+  background: var(--accent);
+  padding: 8px 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.result-body {
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.8;
+  color: #d4d4c8;
+  white-space: pre-wrap;
+  display: none;
+}
+.result-loading {
+  padding: 20px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-4);
+  display: none;
+}
+.result-loading .dot { animation: blink 1.4s infinite; }
+.result-loading .dot:nth-child(2) { animation-delay: .2s; }
+.result-loading .dot:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 0%,80%,100%{opacity:0} 40%{opacity:1} }
+
+/* ── QTY TOTAL ── */
+.qty-total-bar {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  padding: 10px 12px;
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-top: none;
+  background: var(--bg-2);
+  border-radius: 0 0 4px 4px;
+  margin-top: -1px;
+  margin-bottom: 20px;
+}
+
+/* ── ACTION ROW ── */
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.action-hint {
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+/* ── PRINT ── */
+@media print {
+  .step-nav, .action-row, .btn, .result-wrap { display: none !important; }
+  .panel { display: block !important; }
+  body { background: #fff; }
+  .site-header { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Ready<span>Mix</span> · Bid Leveling Tab</div>
+  <div class="header-meta" id="header-meta">NEW PROJECT</div>
+</header>
+
+<div class="container">
+
+  <!-- STEP NAV -->
+  <nav class="step-nav">
+    <button class="step-btn active" id="nav-0" onclick="goStep(0)">
+      <span class="step-num">1</span> Project setup
+    </button>
+    <button class="step-btn" id="nav-1" onclick="goStep(1)">
+      <span class="step-num">2</span> Quantities
+    </button>
+    <button class="step-btn" id="nav-2" onclick="goStep(2)">
+      <span class="step-num">3</span> Enter bids
+    </button>
+    <button class="step-btn" id="nav-3" onclick="goStep(3)">
+      <span class="step-num">4</span> Level &amp; award
+    </button>
+  </nav>
+
+  <!-- ══ STEP 1 ══ -->
+  <div class="panel active" id="panel-0">
+    <div class="section-title">Project information</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Job name</label>
+        <input id="job-name" type="text" placeholder="e.g. Highland Ave Tower" oninput="updateHeaderMeta()" />
+      </div>
+      <div class="field">
+        <label>Bids due</label>
+        <input id="bids-due" type="date" />
+      </div>
+      <div class="field">
+        <label>Job start</label>
+        <input id="job-start" type="date" />
+      </div>
+      <div class="field">
+        <label>Location / notes</label>
+        <input id="job-loc" type="text" placeholder="e.g. 8 mi from batch plant" />
+      </div>
+      <div class="field">
+        <label>Tax rate (%)</label>
+        <input id="tax-rate" type="number" value="9.5" step="0.1" min="0" max="30" onchange="recalc()" />
+      </div>
+      <div class="field">
+        <label>Number of bidders</label>
+        <select id="bidder-count" onchange="setBidderCount(+this.value)">
+          <option value="2">2 bidders</option>
+          <option value="3" selected>3 bidders</option>
+          <option value="4">4 bidders</option>
+          <option value="5">5 bidders</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">Bidder / supplier names</div>
+    <div class="bidder-names-grid" id="bidder-name-setup"></div>
+
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="goStep(1)">Next: Enter quantities →</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 2 ══ -->
+  <div class="panel" id="panel-1">
+    <div class="section-title">Scope quantities — CY with waste</div>
+    <p style="font-size:12px;color:var(--ink-3);margin-bottom:14px;">
+      Enter the quantity (CY, including waste factor) for each applicable scope item. Leave blank for items not on this project. These quantities will be locked in as the basis for all bidder comparisons.
+    </p>
+    <div class="tbl-scroll">
+      <table id="qty-table"></table>
+    </div>
+    <div class="qty-total-bar" id="qty-grand-total"></div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="goStep(2)">Next: Enter bids →</button>
+      <button class="btn btn-primary" style="background:var(--ink-3);" onclick="goStep(0)">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 3 ══ -->
+  <div class="panel" id="panel-2">
+    <div class="section-title">Supplier bid entry</div>
+    <p style="font-size:12px;color:var(--ink-3);margin-bottom:14px;">
+      Enter each supplier's quoted $/CY per mix. Tax-adjusted unit price and extended totals calculate automatically from the quantities set in Step 2.
+    </p>
+    <div class="tbl-scroll">
+      <table id="bid-table"></table>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="goStep(3)">Next: Level &amp; award →</button>
+      <button class="btn btn-primary" style="background:var(--ink-3);" onclick="goStep(1)">← Back</button>
+    </div>
+  </div>
+
+  <!-- ══ STEP 4 ══ -->
+  <div class="panel" id="panel-3">
+    <div class="section-title">Leveled bid summary</div>
+    <div class="summary-cards" id="summary-cards"></div>
+
+    <div class="section-title">Line-item comparison</div>
+    <div class="tbl-scroll">
+      <table id="summary-table"></table>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-accent" id="analyze-btn" onclick="analyze()">Run AI bid leveling ↗</button>
+      <button class="btn btn-primary" style="background:var(--ink-3);" onclick="goStep(2)">← Back</button>
+      <button class="btn btn-primary" style="background:var(--ink-3);" onclick="window.print()">Print / save PDF</button>
+      <span class="action-hint">AI analysis accounts for escalators, fuel surcharges, PSI mismatches, and bid qualifications.</span>
+    </div>
+
+    <div class="result-wrap" id="result-wrap" style="display:none;">
+      <div class="result-bar">AI Bid Leveling Analysis</div>
+      <div class="result-loading" id="result-loading">
+        Analyzing<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
+      </div>
+      <div class="result-body" id="result-body"></div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA MODEL
+═══════════════════════════════════════════ */
+const MIX_ROWS = [
+  { cat: 'FOUNDATION', items: [
+    'Rat slab', 'Mat foundation', 'Spread footings',
+    'Slab on grade', 'Grade beams'
+  ]},
+  { cat: 'SUPERSTRUCTURE — HORIZONTAL', items: [
+    'Elevated decks — mild slabs',
+    'Elevated decks — PT slabs (3 KSI @ 7 days)',
+    'Elevated decks — PT slabs (3 KSI @ 3 days)',
+    'Elevated decks — PT slabs (3 KSI @ 36 hrs)',
+    'Fill on metal deck',
+    'Topping slabs'
+  ]},
+  { cat: 'SUPERSTRUCTURE — VERTICAL', items: [
+    'Basement walls — shotcrete',
+    'Cast in place walls — high mix',
+    'Cast in place walls — mid mix',
+    'Cast in place walls — low mix',
+    'Columns — higher PSI mix',
+    'Columns — lower PSI mix',
+    'Shear walls'
+  ]},
+  { cat: 'MISCELLANEOUS', items: [
+    'Built up slabs', 'Curbs', 'Pads / equipment pads',
+    'Stairs', 'Other'
+  ]},
+];
+
+let bidderNames = ['Bidder 1', 'Bidder 2', 'Bidder 3'];
+let qty  = {};   // qty[k]  = { cy, wc, psi, note }
+let bids = {};   // bids[bi][k] = { psi, unit, note }
+let esc  = {};   // esc[bi] = { fuel, esc1, esc2, quals }
+
+function rowKey(cat, item) { return cat + '||' + item; }
+function getTax() { return (parseFloat(document.getElementById('tax-rate').value) || 0) / 100; }
+
+/* ═══════════════════════════════════════════
+   STEP NAV
+═══════════════════════════════════════════ */
+function goStep(n) {
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === n));
+  document.querySelectorAll('.step-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === n);
+  });
+  if (n === 1) buildQtyTable();
+  if (n === 2) { initBidData(); buildBidTable(); }
+  if (n === 3) { initBidData(); buildSummaryCards(); buildSummaryTable(); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ═══════════════════════════════════════════
+   STEP 1 — SETUP
+═══════════════════════════════════════════ */
+function setBidderCount(n) {
+  bidderNames = Array.from({ length: n }, (_, i) => bidderNames[i] || 'Bidder ' + (i + 1));
+  renderBidderNameSetup();
+}
+
+function renderBidderNameSetup() {
+  const c = document.getElementById('bidder-name-setup');
+  c.innerHTML = '';
+  bidderNames.forEach((name, i) => {
+    c.innerHTML += `<div class="field">
+      <label>Bidder ${i + 1}</label>
+      <input type="text" value="${name}" placeholder="Supplier name"
+        onchange="bidderNames[${i}]=this.value" />
+    </div>`;
+  });
+}
+
+function updateHeaderMeta() {
+  const name = document.getElementById('job-name').value;
+  document.getElementById('header-meta').textContent = name ? name.toUpperCase() : 'NEW PROJECT';
+}
+
+/* ═══════════════════════════════════════════
+   STEP 2 — QUANTITIES
+═══════════════════════════════════════════ */
+function buildQtyTable() {
+  const tbl = document.getElementById('qty-table');
+  tbl.innerHTML = '';
+
+  // Header
+  const thead = document.createElement('thead');
+  thead.innerHTML = `<tr>
+    <th class="left" style="width:220px;">Scope / element</th>
+    <th style="width:80px;">Max w/c</th>
+    <th style="width:80px;">Spec PSI</th>
+    <th style="width:110px;">CY (w/ waste)</th>
+    <th class="left" style="width:200px;">Notes</th>
+  </tr>`;
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  MIX_ROWS.forEach(({ cat, items }) => {
+    // Cat row
+    const cr = document.createElement('tr');
+    cr.innerHTML = `<td class="cat-row" colspan="5">${cat}</td>`;
+    tbody.appendChild(cr);
+
+    items.forEach(item => {
+      const k = rowKey(cat, item);
+      if (!qty[k]) qty[k] = { cy: '', wc: '', psi: '', note: '' };
+      const r = document.createElement('tr');
+      r.innerHTML = `
+        <td class="item-cell">${item}</td>
+        <td><input type="number" step="0.01" placeholder="—" value="${qty[k].wc}"
+          onchange="qty['${k}'].wc=this.value" /></td>
+        <td><input type="number" placeholder="—" value="${qty[k].psi}"
+          onchange="qty['${k}'].psi=this.value" /></td>
+        <td><input type="number" step="1" min="0" placeholder="—" value="${qty[k].cy}"
+          onchange="qty['${k}'].cy=this.value;updateQtyTotal()" /></td>
+        <td><input type="text" class="note-inp" placeholder="notes…" value="${qty[k].note}"
+          onchange="qty['${k}'].note=this.value" /></td>`;
+      tbody.appendChild(r);
+    });
+  });
+  tbl.appendChild(tbody);
+  updateQtyTotal();
+}
+
+function updateQtyTotal() {
+  let total = 0;
+  MIX_ROWS.forEach(({ cat, items }) =>
+    items.forEach(item => { total += parseFloat(qty[rowKey(cat, item)]?.cy || 0); })
+  );
+  document.getElementById('qty-grand-total').textContent =
+    total ? 'Total estimated CY (with waste): ' + total.toLocaleString() + ' CY' : 'No quantities entered yet.';
+}
+
+/* ═══════════════════════════════════════════
+   STEP 3 — BID ENTRY
+═══════════════════════════════════════════ */
+function initBidData() {
+  bidderNames.forEach((_, bi) => {
+    if (!bids[bi]) bids[bi] = {};
+    if (!esc[bi])  esc[bi]  = { fuel: '', esc1: '', esc2: '', quals: '' };
+    MIX_ROWS.forEach(({ cat, items }) =>
+      items.forEach(item => {
+        const k = rowKey(cat, item);
+        if (!bids[bi][k]) bids[bi][k] = { psi: '', unit: '', note: '' };
+      })
+    );
+  });
+}
+
+function safeId(s) { return s.replace(/[^a-zA-Z0-9]/g, '_'); }
+
+function buildBidTable() {
+  const tbl = document.getElementById('bid-table');
+  tbl.innerHTML = '';
+  const n = bidderNames.length;
+
+  // Header row 1 — bidder names
+  let h1 = `<tr class="bidder-hdr-row">
+    <th class="left" colspan="2" style="background:var(--bg-2);color:var(--ink-3);">Scope element / Est. CY</th>
+    <th class="div-col"></th>`;
+  bidderNames.forEach((name, bi) => {
+    h1 += `<th colspan="4">
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+        <input class="bidder-name-inp" value="${name}" onchange="bidderNames[${bi}]=this.value" />
+        <span class="low-badge" id="lb-${bi}">Low</span>
+      </div></th>`;
+    if (bi < n - 1) h1 += '<th class="div-col"></th>';
+  });
+  h1 += '</tr>';
+
+  // Header row 2 — column labels
+  let h2 = `<tr>
+    <th class="left" style="width:200px;">Element</th>
+    <th style="width:65px;">CY</th>
+    <th class="div-col"></th>`;
+  bidderNames.forEach((_, bi) => {
+    h2 += `<th style="width:55px;">Bid PSI</th>
+      <th style="width:72px;">$/CY quoted</th>
+      <th style="width:72px;">$/CY w/tax</th>
+      <th style="width:90px;">Extended $</th>`;
+    if (bi < n - 1) h2 += '<th class="div-col"></th>';
+  });
+  h2 += '</tr>';
+
+  const thead = document.createElement('thead');
+  thead.innerHTML = h1 + h2;
+  tbl.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+
+  MIX_ROWS.forEach(({ cat, items }) => {
+    const cr = document.createElement('tr');
+    cr.innerHTML = `<td class="cat-row" colspan="${2 + n * 4 + (n - 1) + 1}">${cat}</td>`;
+    tbody.appendChild(cr);
+
+    items.forEach(item => {
+      const k = rowKey(cat, item);
+      const cyVal = qty[k]?.cy || '';
+      const sid = safeId(k);
+      const row = document.createElement('tr');
+
+      let cells = `<td class="item-cell">${item}</td>
+        <td class="ref-cell">${cyVal ? Number(cyVal).toLocaleString() : ''}</td>
+        <td class="div-col"></td>`;
+
+      bidderNames.forEach((_, bi) => {
+        const d = bids[bi][k];
+        cells += `
+          <td><input type="number" placeholder="—" value="${d.psi}"
+            onchange="bids[${bi}]['${k}'].psi=this.value" /></td>
+          <td><input type="number" step="0.01" placeholder="—" value="${d.unit}"
+            id="unit-${bi}-${sid}"
+            onchange="bids[${bi}]['${k}'].unit=this.value;recalc()" /></td>
+          <td class="calc-cell" id="wt-${bi}-${sid}"></td>
+          <td class="ext-cell" id="ext-${bi}-${sid}"></td>`;
+        if (bi < n - 1) cells += '<td class="div-col"></td>';
+      });
+
+      row.innerHTML = cells;
+      tbody.appendChild(row);
+    });
+  });
+
+  // Escalation section
+  const escCat = document.createElement('tr');
+  escCat.innerHTML = `<td class="cat-row" colspan="${2 + n * 4 + (n - 1) + 1}">ESCALATION / BID CONDITIONS</td>`;
+  tbody.appendChild(escCat);
+
+  [
+    ['Fuel surcharge ($/load)', 'fuel', false],
+    ['Escalation $/CY — phase 1', 'esc1', false],
+    ['Escalation $/CY — phase 2', 'esc2', false],
+    ['Bid qualifications / notes', 'quals', true],
+  ].forEach(([lbl, field, isText]) => {
+    const row = document.createElement('tr');
+    row.className = 'esc-row';
+    let cells = `<td colspan="2" style="padding-left:16px;">${lbl}</td><td class="div-col"></td>`;
+    bidderNames.forEach((_, bi) => {
+      cells += `<td colspan="4">
+        <input type="${isText ? 'text' : 'number'}" step="0.01"
+          class="${isText ? 'note-inp' : ''}"
+          style="width:100%;text-align:${isText ? 'left' : 'right'};font-size:11px;"
+          placeholder="—" value="${esc[bi][field] || ''}"
+          onchange="esc[${bi}]['${field}']=this.value" /></td>`;
+      if (bi < n - 1) cells += '<td class="div-col"></td>';
+    });
+    row.innerHTML = cells;
+    tbody.appendChild(row);
+  });
+
+  // Total row
+  const totalRow = document.createElement('tr');
+  totalRow.className = 'total-row';
+  let tc = `<td colspan="2" style="padding-left:16px;font-family:var(--mono);letter-spacing:.06em;">TOTAL — CONCRETE SUPPLY</td>
+    <td class="div-col"></td>`;
+  bidderNames.forEach((_, bi) => {
+    tc += `<td colspan="4" id="total-${bi}" style="text-align:right;padding-right:12px;">—</td>`;
+    if (bi < n - 1) tc += '<td class="div-col"></td>';
+  });
+  totalRow.innerHTML = tc;
+  tbody.appendChild(totalRow);
+
+  tbl.appendChild(tbody);
+  recalc();
+}
+
+/* ═══════════════════════════════════════════
+   CALCULATIONS
+═══════════════════════════════════════════ */
+function recalc() {
+  const tax = getTax();
+  MIX_ROWS.forEach(({ cat, items }) => {
+    items.forEach(item => {
+      const k = rowKey(cat, item);
+      const sid = safeId(k);
+      const cy = parseFloat(qty[k]?.cy || 0);
+      bidderNames.forEach((_, bi) => {
+        const d = bids[bi]?.[k]; if (!d) return;
+        const unit = parseFloat(d.unit || 0);
+        const wt = unit ? unit * (1 + tax) : 0;
+        const ext = cy && unit ? cy * wt : 0;
+        const wtEl  = document.getElementById(`wt-${bi}-${sid}`);
+        const extEl = document.getElementById(`ext-${bi}-${sid}`);
+        if (wtEl)  wtEl.textContent  = unit ? wt.toFixed(2) : '';
+        if (extEl) extEl.textContent = ext  ? '$' + Math.round(ext).toLocaleString() : '';
+      });
+    });
+  });
+  updateTotals();
+}
+
+function getBidderTotal(bi) {
+  const tax = getTax();
+  let t = 0;
+  MIX_ROWS.forEach(({ cat, items }) =>
+    items.forEach(item => {
+      const k = rowKey(cat, item);
+      const cy   = parseFloat(qty[k]?.cy || 0);
+      const unit = parseFloat(bids[bi]?.[k]?.unit || 0);
+      if (cy && unit) t += cy * unit * (1 + tax);
+    })
+  );
+  return t;
+}
+
+function updateTotals() {
+  const totals = bidderNames.map((_, bi) => getBidderTotal(bi));
+  const valid  = totals.filter(t => t > 0);
+  const minT   = valid.length ? Math.min(...valid) : 0;
+
+  bidderNames.forEach((_, bi) => {
+    const el = document.getElementById(`total-${bi}`);
+    const lb = document.getElementById(`lb-${bi}`);
+    const isWin = totals[bi] > 0 && totals[bi] === minT;
+    if (el) {
+      el.textContent = totals[bi] ? '$' + Math.round(totals[bi]).toLocaleString() : '—';
+      el.classList.toggle('win-cell', isWin);
+    }
+    if (lb) lb.classList.toggle('show', isWin);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   STEP 4 — SUMMARY
+═══════════════════════════════════════════ */
+function buildSummaryCards() {
+  const totals = bidderNames.map((_, bi) => getBidderTotal(bi));
+  const valid  = totals.filter(t => t > 0);
+  const minT   = valid.length ? Math.min(...valid) : 0;
+
+  const c = document.getElementById('summary-cards');
+  c.innerHTML = bidderNames.map((name, bi) => {
+    const isWin = totals[bi] > 0 && totals[bi] === minT;
+    const diff  = (!isWin && minT && totals[bi]) ? '+$' + Math.round(totals[bi] - minT).toLocaleString() : '';
+    return `<div class="summary-card${isWin ? ' winner' : ''}">
+      <div class="card-label">Bidder ${bi + 1}${isWin ? ' — Low bid' : ''}</div>
+      <div class="card-name">${name}</div>
+      <div class="card-total">${totals[bi] ? '$' + Math.round(totals[bi]).toLocaleString() : '—'}</div>
+      ${diff ? `<div class="card-note">${diff} vs. low</div>` : ''}
+      ${isWin ? '<div class="card-note">Apparent low bidder</div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function buildSummaryTable() {
+  const tbl = document.getElementById('summary-table');
+  tbl.innerHTML = '';
+  const tax    = getTax();
+  const totals = bidderNames.map((_, bi) => getBidderTotal(bi));
+  const valid  = totals.filter(t => t > 0);
+  const minT   = valid.length ? Math.min(...valid) : 0;
+  const n      = bidderNames.length;
+
+  // Header
+  let h = `<thead><tr>
+    <th class="left" style="width:200px;">Element</th>
+    <th style="width:65px;">CY</th>
+    <th class="div-col"></th>`;
+  bidderNames.forEach((name, bi) => {
+    h += `<th>$/CY<br>${name}</th><th>Extended<br>${name}</th>`;
+    if (bi < n - 1) h += '<th class="div-col"></th>';
+  });
+  h += '</tr></thead>';
+  tbl.innerHTML = h;
+
+  const tbody = document.createElement('tbody');
+  MIX_ROWS.forEach(({ cat, items }) => {
+    const active = items.filter(item => parseFloat(qty[rowKey(cat, item)]?.cy || 0) > 0);
+    if (!active.length) return;
+
+    const cr = document.createElement('tr');
+    cr.innerHTML = `<td class="cat-row" colspan="${2 + n * 2 + (n - 1) + 1}">${cat}</td>`;
+    tbody.appendChild(cr);
+
+    active.forEach(item => {
+      const k  = rowKey(cat, item);
+      const cy = parseFloat(qty[k].cy || 0);
+      const row = document.createElement('tr');
+      let cells = `<td class="item-cell">${item}</td>
+        <td class="ref-cell">${cy.toLocaleString()}</td>
+        <td class="div-col"></td>`;
+
+      bidderNames.forEach((_, bi) => {
+        const unit = parseFloat(bids[bi]?.[k]?.unit || 0);
+        const wt   = unit ? unit * (1 + tax) : 0;
+        const ext  = cy && unit ? cy * wt : 0;
+        const isWin = totals[bi] > 0 && totals[bi] === minT;
+        cells += `<td class="calc-cell${isWin ? ' win-cell' : ''}">${unit ? '$' + wt.toFixed(2) : ''}</td>
+          <td class="ext-cell${isWin ? ' win-cell' : ''}">${ext ? '$' + Math.round(ext).toLocaleString() : ''}</td>`;
+        if (bi < n - 1) cells += '<td class="div-col"></td>';
+      });
+      row.innerHTML = cells;
+      tbody.appendChild(row);
+    });
+  });
+
+  // Total row
+  const tr = document.createElement('tr');
+  tr.className = 'total-row';
+  let tc = `<td colspan="2" style="padding-left:16px;font-family:var(--mono);letter-spacing:.06em;">TOTAL</td>
+    <td class="div-col"></td>`;
+  bidderNames.forEach((_, bi) => {
+    const isWin = totals[bi] > 0 && totals[bi] === minT;
+    tc += `<td colspan="2" class="${isWin ? 'win-cell ' : ''}ext-cell" style="text-align:right;padding-right:12px;">
+      ${totals[bi] ? '$' + Math.round(totals[bi]).toLocaleString() : '—'}
+    </td>`;
+    if (bi < n - 1) tc += '<td class="div-col"></td>';
+  });
+  tr.innerHTML = tc;
+  tbody.appendChild(tr);
+  tbl.appendChild(tbody);
+}
+
+/* ═══════════════════════════════════════════
+   AI ANALYSIS
+═══════════════════════════════════════════ */
+async function analyze() {
+  const btn  = document.getElementById('analyze-btn');
+  const wrap = document.getElementById('result-wrap');
+  const loading = document.getElementById('result-loading');
+  const body    = document.getElementById('result-body');
+  btn.disabled = true;
+  wrap.style.display = 'block';
+  loading.style.display = 'block';
+  body.style.display = 'none';
+  body.textContent = '';
+
+  const tax = getTax();
+  const bidData = bidderNames.map((name, bi) => {
+    const mixes = [];
+    MIX_ROWS.forEach(({ cat, items }) =>
+      items.forEach(item => {
+        const k  = rowKey(cat, item);
+        const cy = parseFloat(qty[k]?.cy || 0);
+        if (!cy) return;
+        const d    = bids[bi]?.[k] || {};
+        const unit = parseFloat(d.unit || 0);
+        mixes.push({
+          element: item, category: cat,
+          specPSI: qty[k]?.psi || 'not specified',
+          bidPSI:  d.psi || 'not stated',
+          qty: cy,
+          unitQuoted:  unit || null,
+          unitWithTax: unit ? parseFloat((unit * (1 + tax)).toFixed(2)) : null,
+          extended:    cy && unit ? Math.round(cy * unit * (1 + tax)) : null,
+          notes: d.note || ''
+        });
+      })
+    );
+    return {
+      bidder: name,
+      totalCalculated: Math.round(getBidderTotal(bi)) || null,
+      fuelSurcharge: esc[bi]?.fuel || 'not stated',
+      escalationPhase1: esc[bi]?.esc1 || 'not stated',
+      escalationPhase2: esc[bi]?.esc2 || 'not stated',
+      qualifications: esc[bi]?.quals || 'none provided',
+      mixes
+    };
+  });
+
+  const prompt = `You are a senior concrete estimator with 20+ years of experience leveling ready mix bids for commercial construction projects. Level the following bids and identify the true low bidder.
+
+Job: ${document.getElementById('job-name').value || 'unnamed'}
+Tax rate: ${(tax * 100).toFixed(1)}%
+Location: ${document.getElementById('job-loc').value || 'not stated'}
+
+BIDS:
+${JSON.stringify(bidData, null, 2)}
+
+Provide:
+1. A concise leveled line-item comparison table (plain text, aligned columns):
+   Element | CY | ${bidderNames.map(n => '$/CY ' + n).join(' | ')} | Line Low
+
+2. Bidder totals — raw vs. leveled (after adding escalators, fuel surcharges, and any scope adjustments):
+   Bidder | Raw Total | Leveling Adjustments | Leveled Total
+
+3. Flags — PSI mismatches vs. spec, missing prices, short bid durations, restrictive qualifications.
+
+4. Recommendation — 2-3 sentences: apparent low bidder (raw), leveled low bidder, and your recommendation.
+
+Use plain aligned text. No markdown. Use $ and commas for all dollar figures. Be direct and practical.`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const resp = await res.json();
+    const text = resp.content?.find(b => b.type === 'text')?.text || 'No response received.';
+    loading.style.display = 'none';
+    body.style.display = 'block';
+    body.textContent = text;
+  } catch (e) {
+    loading.style.display = 'none';
+    body.style.display = 'block';
+    body.textContent = 'Error connecting to AI: ' + e.message;
+  }
+  btn.disabled = false;
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+setBidderCount(3);
+</script>
+</body>
+</html>
